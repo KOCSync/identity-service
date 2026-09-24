@@ -1,0 +1,47 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: identity-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/identity_service}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  liquibase:
+    enabled: ${LIQUIBASE_ENABLED:false}
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+identity:
+  jwt:
+    issuer: ${JWT_ISSUER:identity-service}
+    ttl: ${JWT_TTL:PT1H}
+    key-id: ${JWT_KEY_ID:identity-key-1}
+    # PEM (PKCS#8 private / X.509 public). Để trống => sinh cặp key tạm lúc khởi động (chỉ dùng dev, 1 replica).
+    private-key: ${JWT_PRIVATE_KEY:}
+    public-key: ${JWT_PUBLIC_KEY:}
+  bootstrap-admin:
+    # Tạo admin đầu tiên nếu DB chưa có admin nào (BR-8.1). Để trống => bỏ qua.
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

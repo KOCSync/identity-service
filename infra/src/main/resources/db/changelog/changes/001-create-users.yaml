@@ -1,0 +1,67 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-users
+      author: identity-service
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_users_email
+              - column:
+                  name: password_hash
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              # cross-service ref -> business-service.business_profiles.id (không FK)
+              - column:
+                  name: business_profile_id
+                  type: uuid
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: active
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+        # enum user_role (BR-8.2) — 4 role cố định
+        - sql:
+            sql: >
+              ALTER TABLE users ADD CONSTRAINT ck_users_role
+              CHECK (role IN ('admin', 'moderator', 'business', 'koc'))
+        - sql:
+            sql: >
+              ALTER TABLE users ADD CONSTRAINT ck_users_status
+              CHECK (status IN ('active', 'locked'))
+        # business_profile_id chỉ được có giá trị khi role = business (BR-8.3)
+        - sql:
+            sql: >
+              ALTER TABLE users ADD CONSTRAINT ck_users_business_profile
+              CHECK (business_profile_id IS NULL OR role = 'business')
+        - createIndex:
+            tableName: users
+            indexName: idx_users_business_profile_id
+            columns:
+              - column:
+                  name: business_profile_id

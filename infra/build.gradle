@@ -1,0 +1,9 @@
+dependencies {
+    api project(':core')
+
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.liquibase:liquibase-core'
+    // JwtEncoder/JwtDecoder (Nimbus) + BCrypt
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    runtimeOnly 'org.postgresql:postgresql'
+}
