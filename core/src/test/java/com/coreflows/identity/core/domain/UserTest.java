@@ -42,6 +42,29 @@ class UserTest {
     }
 
     @Test
+    void onlyKocCanLinkKocProfileAndLeavingKocClearsIt() {
+        User business = User.register("biz@example.com", "hash", UserRole.BUSINESS, Instant.now());
+        assertThatThrownBy(() -> business.linkKocProfile(UUID.randomUUID()))
+                .isInstanceOf(DomainRuleViolationException.class);
+
+        User koc = User.register("koc@example.com", "hash", UserRole.KOC, Instant.now());
+        koc.linkKocProfile(UUID.randomUUID());
+        koc.changeRole(UserRole.BUSINESS);
+
+        assertThat(koc.getKocProfileId()).isNull();
+    }
+
+    @Test
+    void bannedIsFinal() {
+        User user = User.register("a@example.com", "hash", UserRole.KOC, Instant.now());
+
+        user.changeStatus(UserStatus.BANNED);
+
+        assertThat(user.isActive()).isFalse();
+        assertThatThrownBy(user::activate).isInstanceOf(DomainRuleViolationException.class);
+    }
+
+    @Test
     void lockAndActivate() {
         User user = User.register("a@example.com", "hash", UserRole.KOC, Instant.now());
 

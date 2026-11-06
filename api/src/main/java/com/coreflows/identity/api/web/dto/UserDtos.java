@@ -1,6 +1,7 @@
 package com.coreflows.identity.api.web.dto;
 
 import com.coreflows.identity.core.application.port.in.PageResult;
+import com.coreflows.identity.core.domain.model.AuditInfo;
 import com.coreflows.identity.core.domain.model.User;
 import com.coreflows.identity.core.domain.model.UserRole;
 import com.coreflows.identity.core.domain.model.UserStatus;
@@ -34,18 +35,24 @@ public final class UserDtos {
     public record LinkBusinessProfileRequest(@NotNull UUID businessProfileId) {
     }
 
+    public record LinkKocProfileRequest(@NotNull UUID kocProfileId) {
+    }
+
     public record ChangePasswordRequest(
             @NotBlank String currentPassword,
             @NotBlank @Size(min = 8, max = 72) String newPassword) {
     }
 
     /** Không bao giờ trả password_hash ra ngoài. */
-    public record UserResponse(UUID id, String email, UserRole role, UUID businessProfileId,
-                               UserStatus status, Instant createdAt) {
+    public record UserResponse(UUID id, String email, UserRole role, UUID businessProfileId, UUID kocProfileId,
+                               UserStatus status, Instant createdAt, UUID createdBy, Instant updatedAt,
+                               UUID updatedBy) {
 
         public static UserResponse from(User user) {
+            AuditInfo audit = user.getAudit();
             return new UserResponse(user.getId(), user.getEmail(), user.getRole(), user.getBusinessProfileId(),
-                    user.getStatus(), user.getCreatedAt());
+                    user.getKocProfileId(), user.getStatus(), audit.createdAt(), audit.createdBy(),
+                    audit.updatedAt(), audit.updatedBy());
         }
     }
 

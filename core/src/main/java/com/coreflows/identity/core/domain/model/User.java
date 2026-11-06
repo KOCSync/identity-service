@@ -17,28 +17,31 @@ public class User {
     private String passwordHash;
     private UserRole role;
     private UUID businessProfileId;
+    private UUID kocProfileId;
     private UserStatus status;
-    private final Instant createdAt;
+    private final AuditInfo audit;
 
     private User(UUID id, String email, String passwordHash, UserRole role,
-                 UUID businessProfileId, UserStatus status, Instant createdAt) {
+                 UUID businessProfileId, UUID kocProfileId, UserStatus status, AuditInfo audit) {
         this.id = Objects.requireNonNull(id, "id");
         this.email = normalizeEmail(email);
         this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash");
         this.role = Objects.requireNonNull(role, "role");
         this.status = Objects.requireNonNull(status, "status");
-        this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
+        this.audit = Objects.requireNonNull(audit, "audit");
         assignBusinessProfile(businessProfileId);
+        assignKocProfile(kocProfileId);
     }
 
     public static User register(String email, String passwordHash, UserRole role, Instant now) {
-        return new User(UUID.randomUUID(), email, passwordHash, role, null, UserStatus.ACTIVE, now);
+        return new User(UUID.randomUUID(), email, passwordHash, role, null, null, UserStatus.ACTIVE,
+                AuditInfo.createdAt(now));
     }
 
     /** Dựng lại từ persistence — không sinh id/timestamp mới. */
     public static User restore(UUID id, String email, String passwordHash, UserRole role,
-                               UUID businessProfileId, UserStatus status, Instant createdAt) {
-        return new User(id, email, passwordHash, role, businessProfileId, status, createdAt);
+                               UUID businessProfileId, UUID kocProfileId, UserStatus status, AuditInfo audit) {
+        return new User(id, email, passwordHash, role, businessProfileId, kocProfileId, status, audit);
     }
 
     public static String normalizeEmail(String email) {
@@ -51,32 +54,41 @@ public class User {
     }
 
     public void lock() {
-        this.status = UserStatus.LOCKED;
+        changeStatus(UserStatus.LOCKED);
     }
 
     public void activate() {
-        this.status = UserStatus.ACTIVE;
+        changeStatus(UserStatus.ACTIVE);
     }
 
+    /** banned là trạng thái cuối (State Machine 4). */
     public void changeStatus(UserStatus newStatus) {
-        if (newStatus == UserStatus.LOCKED) {
-            lock();
-        } else {
-            activate();
+        Objects.requireNonNull(newStatus, "status");
+        if (status == UserStatus.BANNED && newStatus != UserStatus.BANNED) {
+            throw new DomainRuleViolationException("Banned account cannot be reactivated");
         }
+        this.status = newStatus;
     }
 
-    /** Đổi role; rời role business thì mất luôn liên kết tenant. */
+    /** Đổi role; rời role business/koc thì mất luôn liên kết profile tương ứng. */
     public void changeRole(UserRole newRole) {
         this.role = Objects.requireNonNull(newRole, "role");
         if (newRole != UserRole.BUSINESS) {
             this.businessProfileId = null;
+        }
+        if (newRole != UserRole.KOC) {
+            this.kocProfileId = null;
         }
     }
 
     /** Gắn user vào 1 doanh nghiệp — khóa cô lập tenant nhét vào JWT (BR-8.3). */
     public void linkBusinessProfile(UUID businessProfileId) {
         assignBusinessProfile(Objects.requireNonNull(businessProfileId, "businessProfileId"));
+    }
+
+    /** Gắn user KOC với koc_profile — nhét vào JWT để service khác biết koc_id của người đang đăng nhập. */
+    public void linkKocProfile(UUID kocProfileId) {
+        assignKocProfile(Objects.requireNonNull(kocProfileId, "kocProfileId"));
     }
 
     public void changePasswordHash(String newPasswordHash) {
@@ -88,6 +100,13 @@ public class User {
             throw new DomainRuleViolationException("business_profile_id is only allowed for role business");
         }
         this.businessProfileId = businessProfileId;
+    }
+
+    private void assignKocProfile(UUID kocProfileId) {
+        if (kocProfileId != null && role != UserRole.KOC) {
+            throw new DomainRuleViolationException("koc_profile_id is only allowed for role koc");
+        }
+        this.kocProfileId = kocProfileId;
     }
 
     public UUID getId() {
@@ -110,11 +129,15 @@ public class User {
         return businessProfileId;
     }
 
+    public UUID getKocProfileId() {
+        return kocProfileId;
+    }
+
     public UserStatus getStatus() {
         return status;
     }
 
-    public Instant getCreatedAt() {
-        return createdAt;
+    public AuditInfo getAudit() {
+        return audit;
     }
 }

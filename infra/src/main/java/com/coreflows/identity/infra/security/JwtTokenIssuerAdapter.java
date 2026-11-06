@@ -15,7 +15,8 @@ import java.time.Instant;
 
 /**
  * Phát access token RS256. Các service khác verify qua {@code /.well-known/jwks.json}.
- * Claims: sub = user id, role, business_profile_id (tenant boundary — BR-8.3, chỉ có với role business).
+ * Claims: sub = user id, role, business_profile_id (tenant boundary — BR-8.3, chỉ có với role business),
+ * koc_profile_id (chỉ có với role koc).
  */
 @Component
 public class JwtTokenIssuerAdapter implements TokenIssuerPort {
@@ -43,6 +44,9 @@ public class JwtTokenIssuerAdapter implements TokenIssuerPort {
                 .claim(TokenClaims.ROLE, user.getRole().code());
         if (user.getBusinessProfileId() != null) {
             claims.claim(TokenClaims.BUSINESS_PROFILE_ID, user.getBusinessProfileId().toString());
+        }
+        if (user.getKocProfileId() != null) {
+            claims.claim(TokenClaims.KOC_PROFILE_ID, user.getKocProfileId().toString());
         }
         JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256).keyId(jwtProps.keyId()).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();

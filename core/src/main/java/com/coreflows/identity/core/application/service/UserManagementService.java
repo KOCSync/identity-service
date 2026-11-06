@@ -88,6 +88,13 @@ public class UserManagementService implements ManageUserUseCase, GetUserQuery {
     }
 
     @Override
+    public User linkKocProfile(UUID userId, UUID kocProfileId) {
+        User user = load(userId);
+        user.linkKocProfile(kocProfileId);
+        return userRepository.save(user);
+    }
+
+    @Override
     public User changePassword(UUID userId, String currentRawPassword, String newRawPassword) {
         User user = load(userId);
         if (!passwordHasher.matches(currentRawPassword, user.getPasswordHash())) {
