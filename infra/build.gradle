@@ -6,4 +6,7 @@ dependencies {
     // JwtEncoder/JwtDecoder (Nimbus) + BCrypt
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
     runtimeOnly 'org.postgresql:postgresql'
+
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
 }

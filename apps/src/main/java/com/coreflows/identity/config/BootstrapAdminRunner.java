@@ -4,8 +4,7 @@ import com.coreflows.identity.core.application.port.in.ManageUserUseCase;
 import com.coreflows.identity.core.application.port.in.ManageUserUseCase.CreateUserCommand;
 import com.coreflows.identity.core.application.port.out.UserRepositoryPort;
 import com.coreflows.identity.core.domain.model.UserRole;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -14,10 +13,9 @@ import org.springframework.stereotype.Component;
  * Tạo tài khoản admin đầu tiên (BR-8.1: chỉ admin mới tạo được admin/moderator,
  * nên cần 1 admin gốc). Chỉ chạy khi có BOOTSTRAP_ADMIN_EMAIL/PASSWORD và DB chưa có admin.
  */
+@Slf4j
 @Component
 public class BootstrapAdminRunner implements ApplicationRunner {
-
-    private static final Logger log = LoggerFactory.getLogger(BootstrapAdminRunner.class);
 
     private final BootstrapAdminProperties admin;
     private final UserRepositoryPort userRepository;
