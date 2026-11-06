@@ -19,10 +19,12 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
-  # Schema do repo database-migration quản lý (changelog/identity/), database + user do terraform-platform tạo.
-  # Service KHÔNG tự migrate — giữ mặc định false.
+  # Schema chuẩn nằm ở repo database-migration (changelog/identity/) — Job trên k8s chạy, service KHÔNG tự migrate.
+  # infra/src/main/resources/db/changelog/ là bản sao để chạy local: LIQUIBASE_ENABLED=true.
+  # Sửa schema: sửa bên database-migration trước, rồi copy sang đây (changeset có precondition nên chạy trùng vẫn an toàn).
   liquibase:
     enabled: ${LIQUIBASE_ENABLED:false}
+    change-log: classpath:db/changelog/db.changelog-master.yaml
 
 identity:
   jwt:

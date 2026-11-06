@@ -15,7 +15,7 @@ apps  ──► api   ──► core
 |---------|---------|----------|
 | `core`  | Domain + application | `User`, `UserRole`, `UserStatus`, domain exceptions; use case (`port.in`), port outbound (`port.out`), `AuthService`, `UserManagementService`. **Pure Java** — không phụ thuộc framework |
 | `api`   | Inbound adapter | REST controllers, DTO, `GlobalExceptionHandler` (ProblemDetail), `SecurityConfig` (resource server + RBAC), JWKS endpoint |
-| `infra` | Outbound adapter | JPA/PostgreSQL (`UserPersistenceAdapter`, `AuditableJpaEntity` + JPA auditing), BCrypt, phát JWT RS256 (`JwtTokenIssuerAdapter`, `JwtKeyConfig`) |
+| `infra` | Outbound adapter | JPA/PostgreSQL (`UserPersistenceAdapter`, `AuditableJpaEntity` + JPA auditing), bản sao Liquibase changelog (chạy local), BCrypt, phát JWT RS256 (`JwtTokenIssuerAdapter`, `JwtKeyConfig`) |
 | `apps`  | Bootstrap | `IdentityServiceApplication`, wiring bean use case (`UseCaseConfig`), tạo admin đầu tiên, `application.yml` |
 
 `api` và `infra` không thấy nhau; chiều phụ thuộc được Gradle ép ở compile-time.
@@ -50,8 +50,9 @@ spring.security.oauth2.resourceserver.jwt.jwk-set-uri: http://identity-service/.
 
 Xem `.env.example`. Quan trọng:
 
-- `LIQUIBASE_ENABLED` — **mặc định `false`, giữ nguyên**. Schema nằm ở repo `database-migration` (`changelog/identity/`),
-  database + user + password do `terraform-platform` tạo (Secret `db-credentials`).
+- `LIQUIBASE_ENABLED` — **mặc định `false`** (k8s: schema do Job `database-migration` chạy, database + user + password
+  do `terraform-platform` tạo → Secret `db-credentials`). Chạy local thì set `true`: dùng bản sao changelog trong
+  `infra/src/main/resources/db/changelog/` (copy từ `database-migration/changelog/identity/`, sửa bên đó trước).
 - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`
 - `JWT_PRIVATE_KEY` / `JWT_PUBLIC_KEY` — PEM (PKCS#8 / X.509). Bỏ trống thì sinh key tạm (chỉ dev, 1 replica).
 - `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` — tạo admin gốc nếu DB chưa có admin.
@@ -67,7 +68,7 @@ openssl rsa -in private.pem -pubout -out public.pem
 
 ```bash
 ./gradlew build                      # compile + test
-./gradlew :apps:bootRun             # DB local đã migrate bằng database-migration
+LIQUIBASE_ENABLED=true ./gradlew :apps:bootRun
 ./gradlew :apps:bootBuildImage --imageName=identity-service   # image local (buildpacks, không cần Dockerfile)
 ```
 
