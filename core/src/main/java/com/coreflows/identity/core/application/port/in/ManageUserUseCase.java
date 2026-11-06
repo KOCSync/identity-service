@@ -23,6 +23,9 @@ public interface ManageUserUseCase {
     /** Gắn user business vào business_profile (tenant boundary — BR-8.3). */
     User linkBusinessProfile(UUID userId, UUID businessProfileId);
 
+    /** Gắn user koc vào koc_profile (campaign-service đọc claim koc_profile_id để biết koc_id). */
+    User linkKocProfile(UUID userId, UUID kocProfileId);
+
     User changePassword(UUID userId, String currentRawPassword, String newRawPassword);
 
     record CreateUserCommand(String email, String rawPassword, UserRole role, UUID businessProfileId) {

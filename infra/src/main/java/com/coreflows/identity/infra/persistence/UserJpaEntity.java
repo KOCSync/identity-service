@@ -1,16 +1,16 @@
 package com.coreflows.identity.infra.persistence;
 
+import com.coreflows.identity.core.domain.model.AuditInfo;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-import java.time.Instant;
 import java.util.UUID;
 
 @Entity
 @Table(name = "users")
-public class UserJpaEntity {
+public class UserJpaEntity extends AuditableJpaEntity {
 
     @Id
     private UUID id;
@@ -27,24 +27,25 @@ public class UserJpaEntity {
     @Column(name = "business_profile_id")
     private UUID businessProfileId;
 
+    @Column(name = "koc_profile_id")
+    private UUID kocProfileId;
+
     @Column(nullable = false)
     private String status;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
 
     protected UserJpaEntity() {
     }
 
-    public UserJpaEntity(UUID id, String email, String passwordHash, String role,
-                         UUID businessProfileId, String status, Instant createdAt) {
+    public UserJpaEntity(UUID id, String email, String passwordHash, String role, UUID businessProfileId,
+                         UUID kocProfileId, String status, AuditInfo audit) {
+        super(audit);
         this.id = id;
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
         this.businessProfileId = businessProfileId;
+        this.kocProfileId = kocProfileId;
         this.status = status;
-        this.createdAt = createdAt;
     }
 
     public UUID getId() {
@@ -67,11 +68,11 @@ public class UserJpaEntity {
         return businessProfileId;
     }
 
-    public String getStatus() {
-        return status;
+    public UUID getKocProfileId() {
+        return kocProfileId;
     }
 
-    public Instant getCreatedAt() {
-        return createdAt;
+    public String getStatus() {
+        return status;
     }
 }

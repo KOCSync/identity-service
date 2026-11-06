@@ -5,6 +5,7 @@ import com.coreflows.identity.api.web.dto.UserDtos.ChangeRoleRequest;
 import com.coreflows.identity.api.web.dto.UserDtos.ChangeStatusRequest;
 import com.coreflows.identity.api.web.dto.UserDtos.CreateUserRequest;
 import com.coreflows.identity.api.web.dto.UserDtos.LinkBusinessProfileRequest;
+import com.coreflows.identity.api.web.dto.UserDtos.LinkKocProfileRequest;
 import com.coreflows.identity.api.web.dto.UserDtos.PageResponse;
 import com.coreflows.identity.api.web.dto.UserDtos.UserResponse;
 import com.coreflows.identity.core.application.port.in.Actor;
@@ -105,6 +106,13 @@ public class UserController {
     public UserResponse linkBusinessProfile(@PathVariable UUID id,
                                             @Valid @RequestBody LinkBusinessProfileRequest request) {
         return UserResponse.from(manageUserUseCase.linkBusinessProfile(id, request.businessProfileId()));
+    }
+
+    /** Gắn user koc với koc_profile — claim koc_profile_id trong JWT. Sau này koc-service gọi thay Admin. */
+    @PutMapping("/{id}/koc-profile")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserResponse linkKocProfile(@PathVariable UUID id, @Valid @RequestBody LinkKocProfileRequest request) {
+        return UserResponse.from(manageUserUseCase.linkKocProfile(id, request.kocProfileId()));
     }
 
     private static Actor toActor(Jwt jwt) {

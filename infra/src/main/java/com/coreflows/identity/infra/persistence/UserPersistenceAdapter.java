@@ -83,11 +83,11 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
 
     private static UserJpaEntity toEntity(User user) {
         return new UserJpaEntity(user.getId(), user.getEmail(), user.getPasswordHash(), user.getRole().code(),
-                user.getBusinessProfileId(), user.getStatus().code(), user.getCreatedAt());
+                user.getBusinessProfileId(), user.getKocProfileId(), user.getStatus().code(), user.getAudit());
     }
 
     private static User toDomain(UserJpaEntity e) {
         return User.restore(e.getId(), e.getEmail(), e.getPasswordHash(), UserRole.fromCode(e.getRole()),
-                e.getBusinessProfileId(), UserStatus.fromCode(e.getStatus()), e.getCreatedAt());
+                e.getBusinessProfileId(), e.getKocProfileId(), UserStatus.fromCode(e.getStatus()), e.toAuditInfo());
     }
 }
