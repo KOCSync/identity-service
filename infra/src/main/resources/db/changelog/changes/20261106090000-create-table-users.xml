@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261106090000-create-table-users" author="PhamPhucThien">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="users"/></not>
+        </preConditions>
+        <comment>Tài khoản đăng nhập (BR-8.1 → 8.3). Nơi duy nhất giữ email/password_hash.</comment>
+
+        <sql>
+            CREATE TABLE users (
+                id                  uuid,
+                email               varchar(255),
+                password_hash       varchar(255),
+                role                varchar(255),
+                business_profile_id uuid,
+                koc_profile_id      uuid,
+                status              varchar(255),
+                created_at          timestamptz,
+                created_by          uuid,
+                updated_at          timestamptz,
+                updated_by          uuid
+            );
+            CREATE INDEX idx_users_id ON users (id);
+            CREATE INDEX idx_users_email ON users (email);
+            CREATE INDEX idx_users_business_profile_id ON users (business_profile_id);
+            CREATE INDEX idx_users_koc_profile_id ON users (koc_profile_id);
+            COMMENT ON COLUMN users.business_profile_id IS 'business-service.business_profiles.id';
+            COMMENT ON COLUMN users.koc_profile_id IS 'koc-service.koc_profiles.id';
+            COMMENT ON COLUMN users.created_by IS 'identity.users.id, null = system';
+            COMMENT ON COLUMN users.updated_by IS 'identity.users.id, null = system';
+        </sql>
+
+        <rollback>
+            <sql>DROP TABLE users;</sql>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>
