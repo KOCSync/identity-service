@@ -34,6 +34,10 @@ identity:
     # PEM (PKCS#8 private / X.509 public). Để trống => sinh cặp key tạm lúc khởi động (chỉ dùng dev, 1 replica).
     private-key: ${JWT_PRIVATE_KEY:}
     public-key: ${JWT_PUBLIC_KEY:}
+  internal:
+    # Secret chung của API nội bộ (header X-Internal-Secret) — bắt buộc, >= 16 ký tự.
+    # business-service / koc-service gửi kèm khi gọi /api/v1/internal/** (cùng 1 giá trị cho mọi service).
+    secret: ${IDENTITY_INTERNAL_SECRET:}
   bootstrap-admin:
     # Tạo admin đầu tiên nếu DB chưa có admin nào (BR-8.1). Để trống => bỏ qua.
     email: ${BOOTSTRAP_ADMIN_EMAIL:}

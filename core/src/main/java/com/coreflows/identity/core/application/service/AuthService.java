@@ -48,6 +48,15 @@ public class AuthService implements RegisterUserUseCase, AuthenticateUseCase {
     }
 
     @Override
+    public IssuedToken refresh(java.util.UUID userId) {
+        User user = userRepository.findById(userId).orElseThrow(InvalidCredentialsException::new);
+        if (!user.isActive()) {
+            throw new AccountLockedException();
+        }
+        return tokenIssuer.issue(user);
+    }
+
+    @Override
     public IssuedToken authenticate(AuthenticateCommand command) {
         Optional<User> found = userRepository.findByEmail(User.normalizeEmail(command.email()));
         if (found.isEmpty()) {

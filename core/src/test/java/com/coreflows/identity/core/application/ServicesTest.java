@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -85,6 +86,24 @@ class ServicesTest {
         assertThatThrownBy(() -> authService.authenticate(new AuthenticateCommand("a@x.com", "wrong-pass")))
                 .isInstanceOf(InvalidCredentialsException.class);
         assertThatThrownBy(() -> authService.authenticate(new AuthenticateCommand("none@x.com", PASSWORD)))
+                .isInstanceOf(InvalidCredentialsException.class);
+    }
+
+    @Test
+    void refreshAfterLinkingProfileKeepsUserAndRejectsLocked() {
+        User admin = userService.createUser(new CreateUserCommand("admin@x.com", PASSWORD, UserRole.ADMIN, null));
+        User koc = authService.register(new RegisterUserCommand("koc2@x.com", PASSWORD, UserRole.KOC));
+        UUID kocProfileId = UUID.randomUUID();
+
+        userService.linkKocProfile(koc.getId(), kocProfileId);
+        var token = authService.refresh(koc.getId());
+
+        assertThat(token.accessToken()).isEqualTo("token-" + koc.getId());
+        assertThat(repository.findById(koc.getId()).orElseThrow().getKocProfileId()).isEqualTo(kocProfileId);
+
+        userService.changeStatus(new Actor(admin.getId(), UserRole.ADMIN), koc.getId(), UserStatus.LOCKED);
+        assertThatThrownBy(() -> authService.refresh(koc.getId())).isInstanceOf(AccountLockedException.class);
+        assertThatThrownBy(() -> authService.refresh(UUID.randomUUID()))
                 .isInstanceOf(InvalidCredentialsException.class);
     }
 
