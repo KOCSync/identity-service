@@ -9,6 +9,9 @@ import com.coreflows.identity.core.application.port.in.AuthenticateUseCase.Authe
 import com.coreflows.identity.core.application.port.in.RegisterUserUseCase;
 import com.coreflows.identity.core.application.port.in.RegisterUserUseCase.RegisterUserCommand;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -34,6 +37,12 @@ public class AuthController {
     public UserResponse register(@Valid @RequestBody RegisterRequest request) {
         return UserResponse.from(registerUserUseCase.register(
                 new RegisterUserCommand(request.email(), request.password(), request.role())));
+    }
+
+    /** Token mới với claim hiện tại (sau khi tạo hồ sơ công ty / KOC). Cần JWT còn hạn. */
+    @PostMapping("/refresh")
+    public TokenResponse refresh(@AuthenticationPrincipal Jwt jwt) {
+        return TokenResponse.from(authenticateUseCase.refresh(UUID.fromString(jwt.getSubject())));
     }
 
     @PostMapping("/login")
