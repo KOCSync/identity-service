@@ -91,7 +91,7 @@ class ServicesTest {
 
     @Test
     void refreshAfterLinkingProfileKeepsUserAndRejectsLocked() {
-        User admin = userService.createUser(new CreateUserCommand("admin@x.com", PASSWORD, UserRole.ADMIN, null));
+        User admin = userService.createUser(new CreateUserCommand("admin@x.com", PASSWORD, UserRole.ADMIN));
         User koc = authService.register(new RegisterUserCommand("koc2@x.com", PASSWORD, UserRole.KOC));
         UUID kocProfileId = UUID.randomUUID();
 
@@ -109,7 +109,7 @@ class ServicesTest {
 
     @Test
     void lockedAccountCannotLogin() {
-        User admin = userService.createUser(new CreateUserCommand("admin@x.com", PASSWORD, UserRole.ADMIN, null));
+        User admin = userService.createUser(new CreateUserCommand("admin@x.com", PASSWORD, UserRole.ADMIN));
         User koc = authService.register(new RegisterUserCommand("koc@x.com", PASSWORD, UserRole.KOC));
 
         userService.changeStatus(new Actor(admin.getId(), UserRole.ADMIN), koc.getId(), UserStatus.LOCKED);
@@ -120,8 +120,8 @@ class ServicesTest {
 
     @Test
     void moderatorCanLockKocButNotAdmin() {
-        User admin = userService.createUser(new CreateUserCommand("admin@x.com", PASSWORD, UserRole.ADMIN, null));
-        User mod = userService.createUser(new CreateUserCommand("mod@x.com", PASSWORD, UserRole.MODERATOR, null));
+        User admin = userService.createUser(new CreateUserCommand("admin@x.com", PASSWORD, UserRole.ADMIN));
+        User mod = userService.createUser(new CreateUserCommand("mod@x.com", PASSWORD, UserRole.MODERATOR));
         User koc = authService.register(new RegisterUserCommand("koc@x.com", PASSWORD, UserRole.KOC));
         Actor moderator = new Actor(mod.getId(), UserRole.MODERATOR);
 
@@ -133,7 +133,7 @@ class ServicesTest {
 
     @Test
     void cannotLockSelf() {
-        User admin = userService.createUser(new CreateUserCommand("admin@x.com", PASSWORD, UserRole.ADMIN, null));
+        User admin = userService.createUser(new CreateUserCommand("admin@x.com", PASSWORD, UserRole.ADMIN));
 
         assertThatThrownBy(() -> userService.changeStatus(
                 new Actor(admin.getId(), UserRole.ADMIN), admin.getId(), UserStatus.LOCKED))

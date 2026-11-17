@@ -48,9 +48,8 @@ public class UserManagementService implements ManageUserUseCase, GetUserQuery {
             throw new EmailAlreadyUsedException(email);
         }
         User user = User.register(email, passwordHasher.hash(command.rawPassword()), command.role(), clock.instant());
-        if (command.businessProfileId() != null) {
-            user.linkBusinessProfile(command.businessProfileId());
-        }
+        // business_profile_id KHÔNG gán ở đây: business tự tạo hồ sơ công ty, business-service
+        // gọi PUT /api/v1/internal/users/{id}/business-profile để tự liên kết.
         return userRepository.save(user);
     }
 

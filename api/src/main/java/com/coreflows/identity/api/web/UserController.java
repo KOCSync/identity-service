@@ -4,7 +4,6 @@ import com.coreflows.identity.api.web.dto.UserDtos.ChangePasswordRequest;
 import com.coreflows.identity.api.web.dto.UserDtos.ChangeRoleRequest;
 import com.coreflows.identity.api.web.dto.UserDtos.ChangeStatusRequest;
 import com.coreflows.identity.api.web.dto.UserDtos.CreateUserRequest;
-import com.coreflows.identity.api.web.dto.UserDtos.LinkBusinessProfileRequest;
 import com.coreflows.identity.api.web.dto.UserDtos.LinkKocProfileRequest;
 import com.coreflows.identity.api.web.dto.UserDtos.PageResponse;
 import com.coreflows.identity.api.web.dto.UserDtos.UserResponse;
@@ -83,7 +82,7 @@ public class UserController {
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse create(@Valid @RequestBody CreateUserRequest request) {
         return UserResponse.from(manageUserUseCase.createUser(new CreateUserCommand(
-                request.email(), request.password(), request.role(), request.businessProfileId())));
+                request.email(), request.password(), request.role())));
     }
 
     @PatchMapping("/{id}/role")
@@ -98,14 +97,6 @@ public class UserController {
     public UserResponse changeStatus(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
                                      @Valid @RequestBody ChangeStatusRequest request) {
         return UserResponse.from(manageUserUseCase.changeStatus(toActor(jwt), id, request.status()));
-    }
-
-    /** Gắn user business với business_profile (tenant boundary — BR-8.3). */
-    @PutMapping("/{id}/business-profile")
-    @PreAuthorize("hasRole('ADMIN')")
-    public UserResponse linkBusinessProfile(@PathVariable UUID id,
-                                            @Valid @RequestBody LinkBusinessProfileRequest request) {
-        return UserResponse.from(manageUserUseCase.linkBusinessProfile(id, request.businessProfileId()));
     }
 
     /** Gắn user koc với koc_profile — claim koc_profile_id trong JWT. Sau này koc-service gọi thay Admin. */

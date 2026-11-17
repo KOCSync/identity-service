@@ -33,7 +33,6 @@ apps  ──► api   ──► core
 | POST | `/api/v1/users` | ADMIN (tạo mọi role — BR-8.1) |
 | PATCH | `/api/v1/users/{id}/role` | ADMIN |
 | PATCH | `/api/v1/users/{id}/status` | ADMIN (mọi user), MODERATOR (chỉ business/koc — BR-10.1) |
-| PUT | `/api/v1/users/{id}/business-profile` | ADMIN — gắn tenant (BR-8.3) |
 | PUT | `/api/v1/users/{id}/koc-profile` | ADMIN — gắn koc_profile (claim `koc_profile_id`) |
 | GET | `/.well-known/jwks.json` | public — public key để service khác verify JWT |
 

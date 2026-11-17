@@ -28,6 +28,6 @@ public interface ManageUserUseCase {
 
     User changePassword(UUID userId, String currentRawPassword, String newRawPassword);
 
-    record CreateUserCommand(String email, String rawPassword, UserRole role, UUID businessProfileId) {
+    record CreateUserCommand(String email, String rawPassword, UserRole role) {
     }
 }

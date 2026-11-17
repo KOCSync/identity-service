@@ -22,8 +22,7 @@ public final class UserDtos {
     public record CreateUserRequest(
             @NotBlank @Email @Size(max = 255) String email,
             @NotBlank @Size(min = 8, max = 72) String password,
-            @NotNull UserRole role,
-            UUID businessProfileId) {
+            @NotNull UserRole role) {
     }
 
     public record ChangeRoleRequest(@NotNull UserRole role) {

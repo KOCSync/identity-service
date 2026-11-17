@@ -35,7 +35,7 @@ public class BootstrapAdminRunner implements ApplicationRunner {
         if (!admin.isConfigured() || userRepository.existsByRole(UserRole.ADMIN)) {
             return;
         }
-        manageUserUseCase.createUser(new CreateUserCommand(admin.email(), admin.password(), UserRole.ADMIN, null));
+        manageUserUseCase.createUser(new CreateUserCommand(admin.email(), admin.password(), UserRole.ADMIN));
         log.info("Bootstrap admin account created: {}", admin.email());
     }
 }
