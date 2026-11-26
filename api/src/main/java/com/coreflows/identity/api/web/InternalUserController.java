@@ -67,17 +67,6 @@ public class InternalUserController {
         return UserResponse.from(manageUserUseCase.linkKocProfile(id, request.kocProfileId()));
     }
 
-    /** Trạng thái tài khoản dạng mã thường: active / locked / banned. */
-    @GetMapping("/{id}/status")
-    public StatusResponse status(@PathVariable UUID id,
-                                 @RequestHeader(name = "X-Internal-Secret", required = false) String secret) {
-        assertSecret(secret);
-        return new StatusResponse(id, getUserQuery.getById(id).getStatus().code());
-    }
-
-    public record StatusResponse(UUID userId, String status) {
-    }
-
     private void assertSecret(String secret) {
         if (secret == null || !MessageDigest.isEqual(internalSecret, secret.getBytes(StandardCharsets.UTF_8))) {
             throw new OperationNotPermittedException("Invalid internal secret");
