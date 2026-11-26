@@ -9,6 +9,7 @@ import com.coreflows.identity.core.application.port.out.TokenIssuerPort;
 import com.coreflows.identity.core.application.service.AuthService;
 import com.coreflows.identity.core.application.service.UserManagementService;
 import com.coreflows.identity.core.domain.exception.AccountLockedException;
+import com.coreflows.identity.core.domain.exception.DomainRuleViolationException;
 import com.coreflows.identity.core.domain.exception.EmailAlreadyUsedException;
 import com.coreflows.identity.core.domain.exception.InvalidCredentialsException;
 import com.coreflows.identity.core.domain.exception.OperationNotPermittedException;
@@ -116,6 +117,21 @@ class ServicesTest {
 
         assertThatThrownBy(() -> authService.authenticate(new AuthenticateCommand("koc@x.com", PASSWORD)))
                 .isInstanceOf(AccountLockedException.class);
+    }
+
+    /** BANNED là trạng thái cuối — không đăng nhập lại được, không mở lại được. */
+    @Test
+    void bannedAccountCannotLoginNorReactivate() {
+        User admin = userService.createUser(new CreateUserCommand("admin@x.com", PASSWORD, UserRole.ADMIN, null));
+        User biz = authService.register(new RegisterUserCommand("biz@x.com", PASSWORD, UserRole.BUSINESS));
+        Actor boss = new Actor(admin.getId(), UserRole.ADMIN);
+
+        userService.changeStatus(boss, biz.getId(), UserStatus.BANNED);
+
+        assertThatThrownBy(() -> authService.authenticate(new AuthenticateCommand("biz@x.com", PASSWORD)))
+                .isInstanceOf(AccountLockedException.class);
+        assertThatThrownBy(() -> userService.changeStatus(boss, biz.getId(), UserStatus.ACTIVE))
+                .isInstanceOf(DomainRuleViolationException.class);
     }
 
     @Test

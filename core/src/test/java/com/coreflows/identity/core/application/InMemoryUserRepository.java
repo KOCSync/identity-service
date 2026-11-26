@@ -28,6 +28,20 @@ class InMemoryUserRepository implements UserRepositoryPort {
     }
 
     @Override
+    public Optional<User> findByBusinessProfileId(UUID businessProfileId) {
+        return users.values().stream()
+                .filter(u -> businessProfileId.equals(u.getBusinessProfileId()))
+                .findFirst();
+    }
+
+    @Override
+    public Optional<User> findByKocProfileId(UUID kocProfileId) {
+        return users.values().stream()
+                .filter(u -> kocProfileId.equals(u.getKocProfileId()))
+                .findFirst();
+    }
+
+    @Override
     public boolean existsByEmail(String normalizedEmail) {
         return findByEmail(normalizedEmail).isPresent();
     }

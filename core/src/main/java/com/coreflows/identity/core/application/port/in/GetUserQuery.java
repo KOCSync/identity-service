@@ -10,6 +10,10 @@ public interface GetUserQuery {
 
     User getById(UUID id);
 
+    User getByBusinessProfileId(UUID businessProfileId);
+
+    User getByKocProfileId(UUID kocProfileId);
+
     PageResult<User> search(UserSearchCriteria criteria, PageQuery page);
 
     record UserSearchCriteria(UserRole role, UserStatus status, UUID businessProfileId) {

@@ -10,6 +10,10 @@ interface UserJpaRepository extends JpaRepository<UserJpaEntity, UUID>, JpaSpeci
 
     Optional<UserJpaEntity> findByEmail(String email);
 
+    Optional<UserJpaEntity> findByBusinessProfileId(UUID businessProfileId);
+
+    Optional<UserJpaEntity> findByKocProfileId(UUID kocProfileId);
+
     boolean existsByEmail(String email);
 
     boolean existsByRole(String role);

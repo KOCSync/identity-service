@@ -42,6 +42,11 @@ identity:
     # Tạo admin đầu tiên nếu DB chưa có admin nào (BR-8.1). Để trống => bỏ qua.
     email: ${BOOTSTRAP_ADMIN_EMAIL:}
     password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  # Secret cho /api/v1/internal/** (service-to-service: business tra trạng thái user, gắn business_profile_id).
+  # Mỗi service 1 env riêng — để trống => InternalController fail-fast khi khởi động.
+app:
+  internal:
+    secret: ${IDENTITY_INTERNAL_SECRET:}
 
 management:
   endpoints:

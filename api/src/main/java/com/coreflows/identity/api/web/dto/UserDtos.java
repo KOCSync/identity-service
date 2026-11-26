@@ -38,6 +38,14 @@ public final class UserDtos {
     public record LinkKocProfileRequest(@NotNull UUID kocProfileId) {
     }
 
+    /** Trạng thái hiện hành của user — cho internal status check (chống BANNED dùng token cũ). */
+    public record UserStatusResponse(String status) {
+    }
+
+    /** Tra userId từ profileId — cho campaign resolved userId để gửi notification. */
+    public record UserIdResponse(UUID id) {
+    }
+
     public record ChangePasswordRequest(
             @NotBlank String currentPassword,
             @NotBlank @Size(min = 8, max = 72) String newPassword) {

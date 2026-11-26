@@ -40,6 +40,16 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
     }
 
     @Override
+    public Optional<User> findByBusinessProfileId(UUID businessProfileId) {
+        return repository.findByBusinessProfileId(businessProfileId).map(UserPersistenceAdapter::toDomain);
+    }
+
+    @Override
+    public Optional<User> findByKocProfileId(UUID kocProfileId) {
+        return repository.findByKocProfileId(kocProfileId).map(UserPersistenceAdapter::toDomain);
+    }
+
+    @Override
     public boolean existsByEmail(String normalizedEmail) {
         return repository.existsByEmail(normalizedEmail);
     }

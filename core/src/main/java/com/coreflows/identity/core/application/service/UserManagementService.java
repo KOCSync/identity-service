@@ -41,6 +41,18 @@ public class UserManagementService implements ManageUserUseCase, GetUserQuery {
     }
 
     @Override
+    public User getByBusinessProfileId(UUID businessProfileId) {
+        return userRepository.findByBusinessProfileId(businessProfileId)
+                .orElseThrow(() -> new UserNotFoundException("businessProfileId=" + businessProfileId.toString()));
+    }
+
+    @Override
+    public User getByKocProfileId(UUID kocProfileId) {
+        return userRepository.findByKocProfileId(kocProfileId)
+                .orElseThrow(() -> new UserNotFoundException("kocProfileId=" + kocProfileId.toString()));
+    }
+
+    @Override
     public User createUser(CreateUserCommand command) {
         PasswordPolicy.validate(command.rawPassword());
         String email = User.normalizeEmail(command.email());

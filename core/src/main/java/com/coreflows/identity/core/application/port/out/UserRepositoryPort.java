@@ -15,6 +15,10 @@ public interface UserRepositoryPort {
 
     Optional<User> findByEmail(String normalizedEmail);
 
+    Optional<User> findByBusinessProfileId(UUID businessProfileId);
+
+    Optional<User> findByKocProfileId(UUID kocProfileId);
+
     boolean existsByEmail(String normalizedEmail);
 
     boolean existsByRole(UserRole role);

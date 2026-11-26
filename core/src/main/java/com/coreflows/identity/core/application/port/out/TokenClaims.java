@@ -9,6 +9,8 @@ public final class TokenClaims {
     public static final String BUSINESS_PROFILE_ID = "business_profile_id";
     /** koc_profiles.id của user — chỉ có với role koc. */
     public static final String KOC_PROFILE_ID = "koc_profile_id";
+    /** Trạng thái account lúc phát token (active/locked/banned) — tra trạng thái hiện hành qua internal API. */
+    public static final String STATUS = "status";
 
     private TokenClaims() {
     }
