@@ -43,7 +43,7 @@ public final class UserDtos {
     }
 
     /** Tra userId từ profileId — cho campaign resolved userId để gửi notification. */
-    public record UserIdResponse(UUID id) {
+    public record UserIdResponse(UUID id, String email) {
     }
 
     public record ChangePasswordRequest(

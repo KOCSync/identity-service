@@ -47,22 +47,24 @@ public class InternalController {
         return new UserStatusResponse(getUserQuery.getById(id).getStatus().code());
     }
 
-    @GetMapping("/users/by-business-profile/{profileId}")
+@GetMapping("/users/by-business-profile/{profileId}")
     public UserIdResponse userByBusinessProfile(@PathVariable UUID profileId,
-                                                 @RequestHeader(value = "X-Internal-Secret", required = false) String secret) {
+                                                  @RequestHeader(value = "X-Internal-Secret", required = false) String secret) {
         if (!isValidSecret(secret)) {
             throw new OperationNotPermittedException("Invalid internal secret");
         }
-        return new UserIdResponse(getUserQuery.getByBusinessProfileId(profileId).getId());
+        var user = getUserQuery.getByBusinessProfileId(profileId);
+        return new UserIdResponse(user.getId(), user.getEmail());
     }
 
     @GetMapping("/users/by-koc-profile/{profileId}")
     public UserIdResponse userByKocProfile(@PathVariable UUID profileId,
-                                            @RequestHeader(value = "X-Internal-Secret", required = false) String secret) {
+                                             @RequestHeader(value = "X-Internal-Secret", required = false) String secret) {
         if (!isValidSecret(secret)) {
             throw new OperationNotPermittedException("Invalid internal secret");
         }
-        return new UserIdResponse(getUserQuery.getByKocProfileId(profileId).getId());
+        var user = getUserQuery.getByKocProfileId(profileId);
+        return new UserIdResponse(user.getId(), user.getEmail());
     }
 
     private boolean isValidSecret(String secret) {
