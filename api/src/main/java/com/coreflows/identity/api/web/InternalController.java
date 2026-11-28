@@ -67,6 +67,17 @@ public class InternalController {
         return new UserIdResponse(user.getId(), user.getEmail());
     }
 
+    @GetMapping("/users/{id}/business-profile")
+    public BusinessProfileReference businessProfile(@PathVariable UUID id,
+            @RequestHeader(name = "X-Internal-Secret", required = false) String secret) {
+        if (!isValidSecret(secret)) {
+            throw new OperationNotPermittedException("Invalid internal secret");
+        }
+        return new BusinessProfileReference(getUserQuery.getById(id).getBusinessProfileId());
+    }
+
+    public record BusinessProfileReference(UUID businessProfileId) {}
+
     private boolean isValidSecret(String secret) {
         if (secret == null) {
             return false;
