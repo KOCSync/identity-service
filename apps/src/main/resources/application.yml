@@ -11,6 +11,11 @@ spring:
   jackson:
     mapper:
       accept-case-insensitive-enums: true
+    deserialization:
+      # role=0/3 (số thứ tự enum) -> 400 thay vì bị hiểu thành ADMIN/KOC.
+      fail-on-numbers-for-enums: true
+      # Số thập phân không bị cắt thành số nguyên.
+      accept-float-as-int: false
   jpa:
     open-in-view: false
     hibernate:
