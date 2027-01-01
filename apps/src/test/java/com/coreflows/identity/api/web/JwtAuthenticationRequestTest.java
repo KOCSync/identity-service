@@ -3,7 +3,6 @@ package com.coreflows.identity.api.web;
 import com.coreflows.identity.api.web.support.TestJwt;
 import com.coreflows.identity.api.web.support.WebSliceTestBase;
 import com.coreflows.identity.core.domain.model.UserRole;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -111,17 +110,25 @@ class JwtAuthenticationRequestTest extends WebSliceTestBase {
                 .andExpect(status().isForbidden());
     }
 
-    @Test
-    void sub_khong_phai_uuid_tra_400() throws Exception {
-        // UUID.fromString ném IllegalArgumentException -> GlobalExceptionHandler trả 400.
+    @ParameterizedTest
+    @ValueSource(strings = {ME, REFRESH})
+    void sub_khong_phai_uuid_tra_401(String path) throws Exception {
+        // Token có chữ ký hợp lệ nhưng sub không phải id user -> token không hợp lệ (401), không phải lỗi request (400).
         String token = TestJwt.build(c -> c.subject("not-a-uuid").claim("role", "koc"));
-        mvc.perform(post(REFRESH).header("Authorization", "Bearer " + token))
-                .andExpect(status().isBadRequest());
-        verifyNoInteractions(authenticateUseCase);
+        var request = path.equals(ME) ? get(path) : post(path);
+        mvc.perform(request.header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(authenticateUseCase, getUserQuery);
     }
 
-    @Disabled("BUG: token hợp lệ nhưng thiếu claim sub -> UUID.fromString(null) ném NullPointerException, "
-            + "không có handler -> 500 (AuthController.refresh, UserController.me/changeMyPassword). Mong đợi 401.")
+    @Test
+    void sub_rong_tra_401() throws Exception {
+        String token = TestJwt.build(c -> c.subject("  ").claim("role", "koc"));
+        mvc.perform(get(ME).header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(getUserQuery);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {ME, REFRESH})
     void thieu_sub_phai_tra_401(String path) throws Exception {

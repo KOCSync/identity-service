@@ -189,8 +189,6 @@ class AuthControllerRequestTest extends WebSliceTestBase {
             verifyNoInteractions(registerUserUseCase);
         }
 
-        @Disabled("BUG: Jackson mặc định nhận số thứ tự enum — role=3 được hiểu là KOC, role=0 là ADMIN "
-                + "(thiếu FAIL_ON_NUMBERS_FOR_ENUMS). Mong đợi 400.")
         @ParameterizedTest
         @ValueSource(strings = {"0", "3"})
         void role_dang_so_phai_bi_tu_choi(String ordinal) throws Exception {
