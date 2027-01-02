@@ -388,7 +388,11 @@ class AuthControllerRequestTest extends WebSliceTestBase {
                 "{\"email\":\"a@example.com\",\"password\":true}",
                 "{\"email\":12345678,\"password\":\"Str0ng-pass\"}"})
         void so_hoac_boolean_vao_field_chuoi_tra_400(String body) throws Exception {
-            mvc.perform(post(LOGIN).contentType(JSON).content(body)).andExpect(status().isBadRequest());
+            mvc.perform(post(LOGIN).contentType(JSON).content(body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.detail").value(
+                            "Không đọc được request body — kiểm tra định dạng JSON và kiểu dữ liệu từng field"));
             verifyNoInteractions(authenticateUseCase);
         }
 
