@@ -12,7 +12,6 @@ import com.coreflows.identity.core.domain.exception.InvalidCredentialsException;
 import com.coreflows.identity.core.domain.exception.OperationNotPermittedException;
 import com.coreflows.identity.core.domain.exception.UserNotFoundException;
 import com.coreflows.identity.core.domain.model.UserRole;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -198,10 +197,9 @@ class AuthControllerRequestTest extends WebSliceTestBase {
             verifyNoInteractions(registerUserUseCase);
         }
 
-        @Disabled("BUG: Jackson ép kiểu số thành chuỗi (ALLOW_COERCION_OF_SCALARS) — password=12345678 được nhận "
-                + "như chuỗi \"12345678\", không báo sai kiểu. Mong đợi 400.")
+        /** Số/boolean vào field String không còn bị tự đổi thành chuỗi (StrictJsonMvcConfig). */
         @ParameterizedTest
-        @ValueSource(strings = {"12345678", "123456789012"})
+        @ValueSource(strings = {"12345678", "123456789012", "12345678.5", "true", "false"})
         void password_sai_kieu_phai_bi_tu_choi(String raw) throws Exception {
             mvc.perform(post(REGISTER).contentType(JSON)
                             .content("{\"email\":\"a@example.com\",\"password\":" + raw + ",\"role\":\"KOC\"}"))
@@ -381,6 +379,30 @@ class AuthControllerRequestTest extends WebSliceTestBase {
         void json_hong_hoac_sai_kieu_tra_400(String body) throws Exception {
             mvc.perform(post(LOGIN).contentType(JSON).content(body)).andExpect(status().isBadRequest());
             verifyNoInteractions(authenticateUseCase);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+                "{\"email\":\"a@example.com\",\"password\":12345678}",
+                "{\"email\":\"a@example.com\",\"password\":1234.5678}",
+                "{\"email\":\"a@example.com\",\"password\":true}",
+                "{\"email\":12345678,\"password\":\"Str0ng-pass\"}"})
+        void so_hoac_boolean_vao_field_chuoi_tra_400(String body) throws Exception {
+            mvc.perform(post(LOGIN).contentType(JSON).content(body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.detail").value(
+                            "Không đọc được request body — kiểm tra định dạng JSON và kiểu dữ liệu từng field"));
+            verifyNoInteractions(authenticateUseCase);
+        }
+
+        @Test
+        void mat_khau_toan_chu_so_dang_chuoi_van_duoc_nhan() throws Exception {
+            when(authenticateUseCase.authenticate(any()))
+                    .thenReturn(new IssuedToken("t", "Bearer", NOW));
+            mvc.perform(post(LOGIN).contentType(JSON)
+                            .content("{\"email\":\"a@example.com\",\"password\":\"12345678\"}"))
+                    .andExpect(status().isOk());
         }
 
         @Test

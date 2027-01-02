@@ -9,6 +9,7 @@ import com.coreflows.identity.core.domain.exception.OperationNotPermittedExcepti
 import com.coreflows.identity.core.domain.exception.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -39,6 +40,17 @@ public class GlobalExceptionHandler {
         problem.setProperty("errors", e.getBindingResult().getFieldErrors().stream()
                 .collect(Collectors.toMap(f -> f.getField(), f -> String.valueOf(f.getDefaultMessage()), (a, b) -> a)));
         return problem;
+    }
+
+    /**
+     * Body không đọc được: JSON hỏng, sai kiểu (số/boolean vào field chuỗi, enum dạng số...). Trả ProblemDetail 400
+     * ngay tại đây — để rơi xuống sendError thì forward sang /error (chưa permitAll) và client ẩn danh nhận 401.
+     * Không đưa nội dung body vào message.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ProblemDetail handleNotReadable(HttpMessageNotReadableException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "Không đọc được request body — kiểm tra định dạng JSON và kiểu dữ liệu từng field");
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
