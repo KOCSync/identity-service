@@ -146,7 +146,12 @@ class UserControllerRequestTest extends WebSliceTestBase {
 
         @ParameterizedTest
         @ValueSource(strings = {"", "{", "[]", "{\"currentPassword\":[],\"newPassword\":\"New-pass1\"}",
-                "{\"currentPassword\":\"a\",\"newPassword\":{}}"})
+                "{\"currentPassword\":\"a\",\"newPassword\":{}}",
+                // số/boolean không còn bị tự đổi thành chuỗi
+                "{\"currentPassword\":12345678,\"newPassword\":\"New-pass1\"}",
+                "{\"currentPassword\":\"Old-pass1\",\"newPassword\":123456789}",
+                "{\"currentPassword\":\"Old-pass1\",\"newPassword\":12345678.9}",
+                "{\"currentPassword\":true,\"newPassword\":\"New-pass1\"}"})
         void json_hong_hoac_sai_kieu_tra_400(String json) throws Exception {
             mvc.perform(put(PATH).header("Authorization", TestJwt.bearer("koc")).contentType(JSON).content(json))
                     .andExpect(status().isBadRequest());
